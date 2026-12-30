@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Adaptive Bitrate Streaming</title>
+</head>
+<body>
+    <div id="abrPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-button">
+        <div data-role="content">
+            <div class="content-primary">
+                <form id="abrForm">
+                    <h2 class="sectionTitle">Adaptive Bitrate Streaming</h2>
+                    <p>Viewers outside your home get several qualities to switch between while their connection changes. The defaults suit most servers.</p>
+                    <div class="inputContainer">
+                        <input is="emby-input" type="number" id="abrViewer" data-setting="EncodesPerViewer" min="1" max="6" step="1" required label="Encodes per viewer" />
+                        <div class="fieldDescription">How many qualities of one film may be encoded at once. With 1, going back to the previous quality takes longer.</div>
+                    </div>
+                    <div class="inputContainer">
+                        <input is="emby-input" type="number" id="abrServer" data-setting="EncodesPerServer" min="1" max="100" step="1" required label="Encodes for the whole server" />
+                        <div class="fieldDescription">Once this many are running, new films play the way they do without this plugin.</div>
+                    </div>
+                    <div class="inputContainer">
+                        <input is="emby-input" type="number" id="abrHeadroom" data-setting="Headroom" min="1" max="20" step="0.1" required label="Headroom for the original file" />
+                        <div class="fieldDescription">How many times the film's bitrate a viewer needs to get the original file. It can't change quality, so raise this if originals stall. The web app reports 70% of the speed it measures, so 2 means about 2.9 times there.</div>
+                    </div>
+                    <div class="inputContainer">
+                        <input is="emby-input" type="number" id="abrUpload" data-setting="SlowestUploadMbps" min="0" max="100000" step="0.1" required label="Slowest upload speed (Mbps)" />
+                        <div class="fieldDescription">Your server's upload at its worst time of day. Films that don't fit within it, headroom included, always get several qualities. 0 means unknown.</div>
+                    </div>
+                    <div class="inputContainer">
+                        <input is="emby-input" type="text" id="abrApps" data-setting="AppsToLeaveAlone" label="Apps to leave alone" />
+                        <div class="fieldDescription">Names as shown under Devices, separated by commas, for example: Kodi, Jellyfin Roku.</div>
+                    </div>
+                    <button is="emby-button" type="submit" class="raised button-submit block"><span>Save</span></button>
+                </form>
+            </div>
+        </div>
+        <script>
+            (function () {
+                const id = 'a6c69d89-6bf7-460a-b192-852e5b995400';
+                const page = document.querySelector('#abrPage');
+                const fields = page.querySelectorAll('[data-setting]');
+
+                page.addEventListener('pageshow', async function () {
+                    Dashboard.showLoadingMsg();
+                    const settings = await ApiClient.getPluginConfiguration(id);
+                    fields.forEach(f => { f.value = settings[f.dataset.setting]; });
+                    Dashboard.hideLoadingMsg();
+                });
+
+                page.querySelector('#abrForm').addEventListener('submit', async function (e) {
+                    e.preventDefault();
+                    Dashboard.showLoadingMsg();
+                    const settings = await ApiClient.getPluginConfiguration(id);
+                    fields.forEach(f => { settings[f.dataset.setting] = f.type === 'number' ? Number(f.value) : f.value.trim(); });
+                    Dashboard.processPluginConfigurationUpdateResult(await ApiClient.updatePluginConfiguration(id, settings));
+                });
+            })();
+        </script>
+    </div>
+</body>
+</html>

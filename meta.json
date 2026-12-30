@@ -1,0 +1,13 @@
+{
+  "category": "General",
+  "description": "Lets players outside your home lower and raise the quality during a film, as their connection changes.",
+  "guid": "a6c69d89-6bf7-460a-b192-852e5b995400",
+  "name": "Adaptive Bitrate Streaming",
+  "overview": "Quality that follows the viewer's connection.",
+  "owner": "andriykohut",
+  "targetAbi": "12.4.0.0",
+  "version": "0.1.0.0",
+  "status": "Active",
+  "autoUpdate": false,
+  "assemblies": ["Jellyfin.Plugin.AdaptiveBitrateStreaming.dll"]
+}
