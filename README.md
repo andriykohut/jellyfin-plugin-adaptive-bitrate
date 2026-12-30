@@ -26,8 +26,8 @@ There is nothing to set up in the apps. To see it work, play a film from outside
 fast as the film needs, and look for `AdaptiveBitrateStreaming` in Jellyfin's log.
 
 **By hand:** download the zip file from the [releases](https://github.com/andriykohut/jellyfin-plugin-adaptive-bitrate/releases),
-stop Jellyfin, unpack the file into a new folder `Adaptive Bitrate Streaming_0.1.0.0` inside Jellyfin's `plugins` folder, and
-start Jellyfin.
+stop Jellyfin, unpack the file into a new folder inside Jellyfin's `plugins` folder, named after the plugin and its version
+(`Adaptive Bitrate Streaming_0.1.0.0`), and start Jellyfin.
 
 **Removing it:** uninstall it under Dashboard > Plugins and restart Jellyfin. Films then play as they did before.
 
@@ -84,6 +84,11 @@ uncompressed playlists for each quality they move to, which can pause the film o
 
 `dotnet test tests/unit` tests the rules. The scripts in `tests/server` test against a real Jellyfin: set `JELLYFIN_DIR` to an
 unpacked server release, run `./build.sh`, then for example `python3 tests/server/test_switching.py`.
+
+To release a version, set it in `meta.json` and in the project file, push that to `main`, and push a tag with a message that
+lists the changes: `git tag -a v0.2.0.0`. GitHub then builds and tests the plugin, publishes the zip file and adds it to
+`manifest.json`. `gh attestation verify <zip file> --repo andriykohut/jellyfin-plugin-adaptive-bitrate` proves that a zip file
+was built there. Version 0.1.0.0 was still built by hand.
 
 ## Credits and license
 
