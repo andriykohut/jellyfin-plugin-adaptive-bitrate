@@ -12,9 +12,7 @@ git fetch --quiet --force origin "refs/tags/$tag:refs/tags/$tag"
 [ "$(git cat-file -t "$tag")" = tag ] || { echo "$tag has no message, create it with git tag -a"; exit 1; }
 changes=$(git for-each-ref --format='%(contents)' "refs/tags/$tag")
 
-beta=
-case $version in 0.*) beta=--prerelease ;; esac
-gh release create "$tag" "$zip" --verify-tag --title "$version" --notes "$changes" $beta
+gh release create "$tag" "$zip" --verify-tag --title "$version" --notes "$changes"
 
 entry=$(jq --arg changes "$changes" --arg sum "$(md5sum "$zip" | cut -d' ' -f1)" --arg time "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
     --arg url "https://github.com/andriykohut/jellyfin-plugin-adaptive-bitrate/releases/download/$tag/$zip" \
