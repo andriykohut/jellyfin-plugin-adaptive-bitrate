@@ -6,7 +6,7 @@
   "overview": "Quality that follows the viewer's connection.",
   "owner": "andriykohut",
   "targetAbi": "12.4.0.0",
-  "version": "0.1.0.1",
+  "version": "0.1.0.2",
   "status": "Active",
   "autoUpdate": true,
   "assemblies": ["Jellyfin.Plugin.AdaptiveBitrateStreaming.dll"]

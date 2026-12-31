@@ -29,6 +29,18 @@ public sealed record Entered(Chunk? LastChunk, bool Changed);
 /// <param name="logger">Jellyfin's log.</param>
 public sealed class Playbacks(Func<string, bool> isEncoding, Func<string, Task> stop, TimeProvider time, ILogger<Playbacks> logger)
 {
+    /// <summary>How many answered requests in a row for chunks of one level mean that the player has stopped trying others.</summary>
+    private const int Settled = 3;
+
+    /// <summary>
+    /// How many answered requests a player gets to settle after a skip. One that takes longer may be switching because the server
+    /// is too slow, and an extra encode would make that worse.
+    /// </summary>
+    private const int Patience = 10;
+
+    /// <summary>How far from the last chunk counts as a skip. Jellyfin starts an encode over when a chunk is this much further ahead.</summary>
+    private static readonly TimeSpan _skip = TimeSpan.FromSeconds(24);
+
     private readonly Lock _lock = new();
     private readonly Dictionary<string, Playback> _playbacks = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, Task> _stopping = new(StringComparer.OrdinalIgnoreCase);
@@ -104,11 +116,18 @@ public sealed class Playbacks(Func<string, bool> isEncoding, Func<string, Task> 
             }
 
             entered = new Entered(playback.LastChunk, playback.Current is not null && !Same(playback.Current, levelId));
+            if (asked is not null && playback.LastChunk is { } last && Math.Abs(asked.StartTicks - last.StartTicks) > _skip.Ticks)
+            {
+                playback.PatienceLeft = Patience;
+                playback.InARow = 0;
+            }
+
             playback.LastChunk = asked ?? playback.LastChunk;
             _stopping.TryGetValue(levelId, out stillStopping);
             if (playback.Current is null || entered.Changed)
             {
                 playback.OpenedAt = time.GetUtcNow();
+                playback.InARow = 0;
             }
 
             playback.Current = levelId;
@@ -117,7 +136,9 @@ public sealed class Playbacks(Func<string, bool> isEncoding, Func<string, Task> 
             level.Waiting++;
             playback.Levels.Add(level);
 
-            // one more than the limit until the new level delivers: players that get nervous while it starts go back to an older one
+            // one more than the limit until the new level delivers: players that get nervous while it starts go back to an older one.
+            // After a skip they try two or three levels in turn, so it then stays until they settle: a level that was stopped in
+            // between takes seconds to start again, and they give up on it
             playback.Settings = settings;
             StopOlder(id, playback, 1);
         }
@@ -161,7 +182,11 @@ public sealed class Playbacks(Func<string, bool> isEncoding, Func<string, Task> 
 
             if (served is not null && Same(playback.Current, levelId))
             {
-                StopOlder(id, playback, 0);
+                playback.PatienceLeft = ++playback.InARow >= Settled ? 0 : Math.Max(0, playback.PatienceLeft - 1);
+                if (playback.PatienceLeft == 0)
+                {
+                    StopOlder(id, playback, 0);
+                }
             }
         }
     }
@@ -322,6 +347,12 @@ public sealed class Playbacks(Func<string, bool> isEncoding, Func<string, Task> 
         public string? Announced { get; set; }
 
         public Chunk? LastChunk { get; set; }
+
+        /// <summary>Gets or sets how many requests for chunks the current level answered since the viewer moved to it or skipped.</summary>
+        public int InARow { get; set; }
+
+        /// <summary>Gets or sets how many more answered requests the player gets to settle. Above 0 only after a skip.</summary>
+        public int PatienceLeft { get; set; }
 
         public LevelRequest? LikelyNext { get; set; }
 

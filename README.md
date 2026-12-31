@@ -45,7 +45,7 @@ the picture can pause once, briefly, in the first seconds.
 ## What it costs your server
 
 More encoding. Films that used to be sent as they are get encoded when the viewer's connection has too little headroom, by
-default less than twice the film's bitrate, and a change of quality can briefly run an extra encode.
+default less than twice the film's bitrate, and a change of quality or a skip can briefly run an extra encode.
 
 ## Settings
 
@@ -66,7 +66,7 @@ quality. They help with choosing these settings.
 
 | App | Result |
 |---|---|
-| Jellyfin's web player in Chrome | Works. After skipping ahead, the picture can be poor for about 25 seconds, and full quality can take twice that |
+| Jellyfin's web player in Chrome | Works. After skipping ahead, the picture takes about 5 seconds to appear, can stop once more right after, and is then usually poor for about 6 seconds |
 | Jellyfin for Android | Works |
 | Everything else | Not tested yet |
 

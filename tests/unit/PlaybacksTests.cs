@@ -206,6 +206,117 @@ public class PlaybacksTests
         Assert.Equal(new Entered(skippedTo, true), await _playbacks.Enter("film-abr1", Ann, new PluginConfiguration()));
     }
 
+    [Theory]
+    [InlineData(300)]
+    [InlineData(-300)]
+    [InlineData(27)]
+    public async Task After_a_skip_the_older_levels_stay_until_the_viewer_got_three_chunks_in_a_row(int seconds)
+    {
+        await Watch("film-abr3", Ann, at: 1000);
+        await Watch("film-abr2", Ann, at: 1000);
+        await Watch("film-abr2", Ann, at: 1000 + seconds);
+        await Watch("film-abr1", Ann, at: 1000 + seconds);
+        await Watch("film-abr1", Ann, at: 1003 + seconds);
+        Assert.Empty(_stopped);
+        await Watch("film-abr1", Ann, at: 1006 + seconds);
+        Assert.Equal(["film-abr3"], _stopped);
+    }
+
+    [Theory]
+    [InlineData(24)]
+    [InlineData(3)]
+    [InlineData(0)]
+    [InlineData(-24)]
+    public async Task A_chunk_close_to_the_last_one_is_no_skip(int seconds)
+    {
+        await Watch("film-abr3", Ann, at: 1000);
+        await Watch("film-abr2", Ann, at: 1000);
+        await Watch("film-abr1", Ann, at: 1000 + seconds);
+        Assert.Equal(["film-abr3"], _stopped);
+    }
+
+    [Fact]
+    public async Task After_a_skip_a_player_that_tries_three_levels_in_turn_loses_none_of_them()
+    {
+        await Watch("film-abr3", Ann, at: 0);
+        for (var i = 0; i < 9; i++)
+        {
+            await Watch($"film-abr{i % 3 + 1}", Ann, at: 300 + (3 * i));
+        }
+
+        Assert.Empty(_stopped);
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    public async Task After_a_skip_a_player_that_never_settles_is_held_to_the_limit_from_the_tenth_chunk_on(int limit)
+    {
+        var settings = new PluginConfiguration { EncodesPerViewer = limit };
+        await Watch("film-abr0", Ann, settings, at: 0);
+        for (var i = 1; i <= 40; i++)
+        {
+            await Watch($"film-abr{i % (limit + 1)}", Ann, settings, at: 300 + (3 * i));
+            Assert.True(_encoding.Count <= limit || i < 10, $"{_encoding.Count} encodes after chunk {i}");
+        }
+    }
+
+    [Theory]
+    [InlineData(2, 9)]
+    [InlineData(9, 2)]
+    public async Task After_a_skip_there_is_never_more_than_one_encode_over_the_limits(int viewer, int server)
+    {
+        var settings = new PluginConfiguration { EncodesPerViewer = viewer, EncodesPerServer = server };
+        await Watch("film-abr0", Ann, settings, at: 0);
+        for (var i = 1; i <= 5; i++)
+        {
+            await Watch($"film-abr{i}", Ann, settings, at: 300 + (3 * i));
+            Assert.InRange(_encoding.Count, 1, 3);
+        }
+
+        Assert.Equal(3, _encoding.Count);
+    }
+
+    [Fact]
+    public async Task Another_skip_gives_the_player_the_full_time_to_settle_again()
+    {
+        await Watch("film-abr1", Ann, at: 0);
+        for (var i = 0; i < 9; i++)
+        {
+            await Watch($"film-abr{i % 3 + 1}", Ann, at: 300 + (3 * i));
+        }
+
+        for (var i = 0; i < 9; i++)
+        {
+            await Watch($"film-abr{i % 3 + 1}", Ann, at: 900 + (3 * i));
+        }
+
+        Assert.Empty(_stopped);
+    }
+
+    [Fact]
+    public async Task Once_the_viewer_settled_after_a_skip_one_chunk_is_enough_again()
+    {
+        await Watch("film-abr3", Ann, at: 0);
+        await Watch("film-abr2", Ann, at: 300);
+        await Watch("film-abr2", Ann, at: 303);
+        await Watch("film-abr2", Ann, at: 306);
+        await Watch("film-abr1", Ann, at: 309);
+        Assert.Equal(["film-abr3"], _stopped);
+    }
+
+    [Fact]
+    public async Task Chunks_from_before_the_skip_do_not_count_as_settled()
+    {
+        await Watch("film-abr3", Ann, at: 0);
+        await Watch("film-abr2", Ann, at: 3);
+        await Watch("film-abr2", Ann, at: 6);
+        await Watch("film-abr2", Ann, at: 9);
+        await Watch("film-abr2", Ann, at: 300);
+        await Watch("film-abr1", Ann, at: 303);
+        Assert.Empty(_stopped);
+    }
+
     [Fact]
     public async Task Knows_the_current_level_for_its_owner_only()
     {
@@ -317,9 +428,11 @@ public class PlaybacksTests
         Assert.Equal([Best.Id, "film-abr4"], _stopped.Order(StringComparer.Ordinal));
     }
 
-    private async Task Watch(string level, Owner owner, PluginConfiguration? settings = null)
+    /// <summary>Gets one chunk of a level, at the given second of the film if that matters.</summary>
+    private async Task Watch(string level, Owner owner, PluginConfiguration? settings = null, int? at = null)
     {
-        await _playbacks.Enter(level, owner, settings ?? new PluginConfiguration());
+        var asked = at is { } second ? new Chunk(second / 3, TimeSpan.FromSeconds(second).Ticks, Tenth.LengthTicks) : null;
+        await _playbacks.Enter(level, owner, settings ?? new PluginConfiguration(), asked);
         _encoding.Add(level);
         _playbacks.Left(level, Tenth);
     }
