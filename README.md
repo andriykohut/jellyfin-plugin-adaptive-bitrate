@@ -44,8 +44,8 @@ the picture can pause once, briefly, in the first seconds.
 
 ## What it costs your server
 
-More encoding. Films that used to be sent as they are get encoded when the viewer's connection is less than twice as fast as
-the film needs, and a change of quality can briefly run an extra encode.
+More encoding. Films that used to be sent as they are get encoded when the viewer's connection has too little headroom, by
+default less than twice the film's bitrate, and a change of quality can briefly run an extra encode.
 
 ## Settings
 
@@ -55,7 +55,7 @@ Under Dashboard > Plugins > Adaptive Bitrate Streaming.
 |---|---|---|
 | Encodes per viewer | 2 | How many qualities of one film may be encoded at once |
 | Encodes for the whole server | 4 | Once this many are running, new films play without the plugin |
-| Headroom for the original file | 2 | How many times the film's bitrate a viewer needs to get the original file |
+| Headroom for the original file | 2 | How many times the film's bitrate a viewer needs to get the original file. The web app reports 70% of the speed it measures, so 2 means about 2.9 times there |
 | Slowest upload speed | 0 (unknown) | Your upload at its worst time of day. Films that don't fit within it are always adaptive |
 | Apps to leave alone | none | Names of apps that keep Jellyfin's own playback |
 
@@ -66,7 +66,7 @@ quality. They help with choosing these settings.
 
 | App | Result |
 |---|---|
-| Jellyfin's web player in Chrome | Works. After skipping ahead, the picture can be poor for a few seconds |
+| Jellyfin's web player in Chrome | Works. After skipping ahead, the picture can be poor for about 25 seconds, and full quality can take twice that |
 | Jellyfin for Android | Works |
 | Everything else | Not tested yet |
 
