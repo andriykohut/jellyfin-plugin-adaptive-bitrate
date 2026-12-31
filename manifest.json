@@ -8,6 +8,14 @@
     "category": "General",
     "versions": [
       {
+        "version": "0.1.0.1",
+        "changelog": "Jellyfin can now update the plugin by itself. If you have 0.1.0.0, install this version by hand once, later ones then arrive on their own. Nothing about playback changes.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://github.com/andriykohut/jellyfin-plugin-adaptive-bitrate/releases/download/v0.1.0.1/adaptive-bitrate-streaming_0.1.0.1.zip",
+        "checksum": "8d26366f2d0fc33f14f17b5fdb5c2b1c",
+        "timestamp": "2026-12-31T13:19:29Z"
+      },
+      {
         "version": "0.1.0.0",
         "changelog": "First beta.",
         "targetAbi": "12.4.0.0",
