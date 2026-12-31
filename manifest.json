@@ -2,7 +2,7 @@
   {
     "guid": "a6c69d89-6bf7-460a-b192-852e5b995400",
     "name": "Adaptive Bitrate Streaming",
-    "description": "Lets players outside your home lower and raise the quality during a film, as their connection changes.",
+    "description": "Lets players lower and raise the quality during a film, as the connection changes.",
     "overview": "Quality that follows the viewer's connection.",
     "owner": "andriykohut",
     "category": "General",

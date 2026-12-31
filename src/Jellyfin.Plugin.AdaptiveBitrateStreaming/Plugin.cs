@@ -5,7 +5,7 @@ using MediaBrowser.Model.Serialization;
 
 namespace Jellyfin.Plugin.AdaptiveBitrateStreaming;
 
-/// <summary>Lets players outside the home change quality during a film.</summary>
+/// <summary>Lets players change quality during a film.</summary>
 public sealed class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
 {
     /// <summary>Initializes a new instance of the <see cref="Plugin"/> class.</summary>
@@ -30,7 +30,7 @@ public sealed class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
     public override Guid Id => Guid.Parse("a6c69d89-6bf7-460a-b192-852e5b995400");
 
     /// <inheritdoc />
-    public override string Description => "Lets players outside your home lower and raise the quality during a film, as their connection changes.";
+    public override string Description => "Lets players lower and raise the quality during a film, as the connection changes.";
 
     /// <inheritdoc />
     public IEnumerable<PluginPageInfo> GetPages()
